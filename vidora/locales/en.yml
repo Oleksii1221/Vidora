@@ -1,0 +1,90 @@
+menu: MENU
+home: Home
+downloads: Downloads
+library: Library
+settings: Settings
+tagline: MEDIA DOWNLOADER
+local_title: Local library
+local_text: Your files stay on your device.
+eyebrow: SAVE. PLAY. REPEAT.
+hero_title: Your favorites, always with you.
+hero_text: Save videos, music, and entire playlists. Watch and listen offline, whenever you like.
+new_download: New download
+video: Video
+audio: Audio
+playlist: Entire playlist
+url_placeholder: Paste a YouTube video or playlist link…
+url_label: YouTube link
+paste: Paste
+format: FORMAT
+quality: QUALITY
+download: Download
+folder: SAVE TO
+choose_folder: Change folder
+open_folder: Open folder
+hint: Save playlists as either video or audio.
+quality_hint: Video quality is a maximum height; availability depends on the source. FLAC/WAV cannot improve source quality.
+queue: Download queue
+queue_count: '{count} jobs'
+empty_queue: Your downloads will appear here
+empty_queue_text: Paste a link above. We will take it from there.
+queued: Queued
+starting: Getting media information…
+downloading: Downloading
+processing: Processing media…
+completed: Done
+failed: Failed
+cancelled: Cancelled
+cancel: Cancel
+retry: Retry
+details: Details
+clear_finished: Clear finished
+files_saved: '{count} files saved'
+playlist_progress: 'Item {index} of {count}'
+playlist_index: 'Item {index}'
+eta: '{seconds}s left'
+speed: '{speed}/s'
+library_title: Your media library
+library_description: All your saved media, close at hand. Open it in your favorite player.
+empty_library: Your library is waiting for you
+empty_library_text: Download a video or a song to get started.
+open_file: Open
+show_file: Show in folder
+search_library: Search by title…
+clear_history: Clear history
+clear_history_question: Clear the library list? Your files will stay on disk.
+missing_file: This file has been moved or deleted.
+language: Interface language
+theme: Appearance
+light: Light
+dark: Dark
+preferences: Make Vidora yours
+preferences_text: Your language, appearance, and save folder are remembered automatically.
+dependencies: Download components
+dependencies_ready: Everything is ready to download
+dependencies_missing: 'Missing components: {names}. Run setup.bat in the project folder.'
+privacy_title: Your files. Your space.
+privacy_text: Settings and your library stay on this device. No account or telemetry.
+footer: Vidora — your media, your way.
+error_title: Download unsuccessful
+invalid_url: Paste a valid YouTube link.
+playlist_required: An entire playlist requires a link with a list parameter.
+video_required: Paste a link to a specific video or enable Entire playlist.
+invalid_options: Check the download format and quality.
+folder_required: Choose a folder for your downloads.
+folder_error: Cannot create or write to the selected folder.
+missing_ffmpeg: FFmpeg/FFprobe not found. Run setup.bat or use the complete Vidora build.
+missing_runtime: Deno or Node.js not found. Run setup.bat or use the complete Vidora build.
+partial_download: Some files were saved, but some items could not be downloaded. See the details below.
+download_failed: No files were saved. Check the link and connection. Private, paid, or restricted videos may be unavailable.
+process_failed: The download process stopped unexpectedly.
+clipboard_empty: There is no text link in your clipboard.
+storage_error: Cannot save settings or history to disk.
+close_title: Close Vidora?
+close_question: Active and queued downloads will be cancelled. Partial files will remain for a retry.
+'yes': 'Yes'
+'no': 'No'
+ok: OK
+added: Added to queue
+best_available: Up to {height}p
+lossless: Lossless

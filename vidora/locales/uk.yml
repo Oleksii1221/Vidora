@@ -1,0 +1,90 @@
+menu: МЕНЮ
+home: Головна
+downloads: Завантаження
+library: Бібліотека
+settings: Налаштування
+tagline: MEDIA DOWNLOADER
+local_title: Локальна бібліотека
+local_text: Твої файли — на пристрої.
+eyebrow: SAVE. PLAY. REPEAT.
+hero_title: Улюблене — завжди з тобою.
+hero_text: Зберігай відео, музику та цілі плейлисти. Дивись і слухай без інтернету.
+new_download: Нове завантаження
+video: Відео
+audio: Аудіо
+playlist: Увесь плейлист
+url_placeholder: Встав посилання на YouTube-відео або плейлист…
+url_label: Посилання YouTube
+paste: Вставити
+format: ФОРМАТ
+quality: ЯКІСТЬ
+download: Завантажити
+folder: ПАПКА ЗБЕРЕЖЕННЯ
+choose_folder: Змінити папку
+open_folder: Відкрити папку
+hint: Плейлисти можна зберігати як відео або як аудіо.
+quality_hint: Якість відео — максимальна висота; фактична залежить від джерела. FLAC/WAV не покращують якість джерела.
+queue: Черга завантажень
+queue_count: 'Завдань: {count}'
+empty_queue: Тут з’являться твої завантаження
+empty_queue_text: Встав посилання вище — ми подбаємо про решту.
+queued: У черзі
+starting: Отримуємо інформацію…
+downloading: Завантаження
+processing: Обробка медіа…
+completed: Готово
+failed: Помилка
+cancelled: Скасовано
+cancel: Скасувати
+retry: Повторити
+details: Подробиці
+clear_finished: Очистити завершені
+files_saved: 'Збережено файлів: {count}'
+playlist_progress: 'Елемент {index} із {count}'
+playlist_index: 'Елемент {index}'
+eta: 'ще {seconds} с'
+speed: '{speed}/с'
+library_title: Твоя медіатека
+library_description: Збережені файли завжди під рукою. Відкривай їх у своєму улюбленому програвачі.
+empty_library: Твоя бібліотека поки порожня
+empty_library_text: Завантаж відео чи аудіо — і воно з’явиться тут.
+open_file: Відкрити
+show_file: Показати в папці
+search_library: Знайти за назвою…
+clear_history: Очистити історію
+clear_history_question: Очистити список бібліотеки? Файли на диску залишаться.
+missing_file: Файл переміщено або видалено.
+language: Мова інтерфейсу
+theme: Оформлення
+light: Світла
+dark: Темна
+preferences: Зроби Vidora своєю
+preferences_text: Мова, оформлення та папка зберігаються автоматично.
+dependencies: Компоненти завантаження
+dependencies_ready: Усе готово до завантажень
+dependencies_missing: 'Відсутні компоненти: {names}. Запусти setup.bat у папці проєкту.'
+privacy_title: Твої файли. Твій простір.
+privacy_text: Налаштування та бібліотека зберігаються локально. Без облікового запису й телеметрії.
+footer: Vidora — your media, your way.
+error_title: Не вдалося завантажити
+invalid_url: Встав коректне посилання YouTube.
+playlist_required: Для цілого плейлиста потрібне посилання з параметром list.
+video_required: Встав посилання на конкретне відео або увімкни «Увесь плейлист».
+invalid_options: Перевір формат і якість завантаження.
+folder_required: Вибери папку для збереження.
+folder_error: Не вдалося створити папку або записати в неї файл.
+missing_ffmpeg: Не знайдено FFmpeg/FFprobe. Запусти setup.bat або використай повну збірку Vidora.
+missing_runtime: Не знайдено Deno або Node.js. Запусти setup.bat або використай повну збірку Vidora.
+partial_download: Частину файлів збережено, але деякі елементи не вдалося завантажити. Подробиці нижче.
+download_failed: Не вдалося зберегти файли. Перевір посилання та підключення. Приватні, платні або обмежені відео можуть бути недоступними.
+process_failed: Процес завантаження завершився неочікувано.
+clipboard_empty: У буфері обміну немає текстового посилання.
+storage_error: Не вдалося зберегти налаштування або історію на диск.
+close_title: Закрити Vidora?
+close_question: Активні та заплановані завантаження буде скасовано. Часткові файли залишаться для повторної спроби.
+'yes': Так
+'no': Ні
+ok: Гаразд
+added: Додано до черги
+best_available: До {height}p
+lossless: Без втрат
