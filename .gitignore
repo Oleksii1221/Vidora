@@ -8,6 +8,7 @@ build/
 dist/
 artifacts/
 tools/
+.build-tools/
 .env
 .env.*
 !.env.example

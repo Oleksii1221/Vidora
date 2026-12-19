@@ -9,5 +9,6 @@ Vidora uses these independently maintained projects:
 - [FFmpeg](https://ffmpeg.org/legal.html): the Gyan essentials build contains GPL components. The tool installer downloads unmodified upstream executables and retains upstream license files. Source/build information: [Gyan builds](https://www.gyan.dev/ffmpeg/builds/), [FFmpeg source](https://ffmpeg.org/download.html#get-sources).
 - [Deno](https://github.com/denoland/deno): MIT. [License](https://github.com/denoland/deno/blob/main/LICENSE.md).
 - [PyInstaller](https://pyinstaller.org/en/stable/license.html): GPL with a bootloader exception.
+- [Inno Setup](https://jrsoftware.org/inno-setup): the Windows installer compiler and setup engine. The compiler is a build dependency; its [license terms](https://github.com/jrsoftware/issrc/blob/main/license.txt) apply separately.
 
 Tools are invoked as separate processes. Downloaded binaries and Python environments are excluded from Git. Python package notices are included by PyInstaller hooks where provided. Review the applicable upstream notices before distributing a build. No project-wide license has been selected by the repository owner yet.

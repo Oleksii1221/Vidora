@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vidora"
-version = "1.0.1"
+version = "1.0.2"
 description = "A Windows media downloader with a native Python interface"
 requires-python = ">=3.11"
 dependencies = ["PySide6>=6.8,<7", "yt-dlp[default]>=2025.11.12", "PyYAML>=6,<7"]

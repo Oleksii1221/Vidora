@@ -1,5 +1,7 @@
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_submodules, copy_metadata
+from scripts.windows_version import version_info
+from vidora import __version__
 
 root = Path(SPECPATH)
 yt_data, yt_binaries, yt_hidden = collect_all('yt_dlp')
@@ -16,6 +18,8 @@ worker = Analysis(['worker_entry.py'], pathex=[str(root)], binaries=yt_binaries 
                   datas=datas, hiddenimports=hidden, excludes=['PySide6', 'tkinter', 'pytest'])
 gui_pyz = PYZ(gui.pure)
 worker_pyz = PYZ(worker.pure)
-app = EXE(gui_pyz, gui.scripts, [], exclude_binaries=True, name='Vidora', console=False)
-engine = EXE(worker_pyz, worker.scripts, [], exclude_binaries=True, name='VidoraWorker', console=True)
+app = EXE(gui_pyz, gui.scripts, [], exclude_binaries=True, name='Vidora', console=False,
+          icon=str(root / 'assets' / 'vidora.ico'), version=version_info(__version__, 'Vidora', 'Vidora media downloader'))
+engine = EXE(worker_pyz, worker.scripts, [], exclude_binaries=True, name='VidoraWorker', console=True,
+             icon=str(root / 'assets' / 'vidora.ico'), version=version_info(__version__, 'VidoraWorker', 'Vidora download worker'))
 bundle = COLLECT(app, engine, gui.binaries, gui.datas, worker.binaries, worker.datas, name='Vidora')
