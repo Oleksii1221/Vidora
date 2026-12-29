@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.0.5
+- Add multi-file drag and drop throughout the converter with a highlighted drop area.
+- Ignore folders, web links, missing files, and duplicate sources without moving originals.
+
 ## V1.0.4
 - Add a local converter for photos, video, and audio with batch selection and quality controls.
 - Add video-to-audio extraction and audio-to-video conversion with the Vidora logo or a custom image.

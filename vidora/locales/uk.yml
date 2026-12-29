@@ -117,6 +117,8 @@ add_files: Додати файли
 remove_selected: Прибрати вибрані
 clear_list: Очистити список
 conversion_sources: Файли для конвертації
+conversion_drop_hint: Перетягни сюди один або кілька файлів або натисни «Додати файли».
+conversion_drop_release: Відпусти, щоб додати файли до конвертера.
 conversion_file_count: 'Файлів: {count}'
 conversion_originals_hint: Оригінали залишаються на місці. Кожен файл конвертується окремим завданням.
 conversion_cover: КАРТИНКА ДЛЯ ВІДЕО

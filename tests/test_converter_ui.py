@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pytest
 from PIL import Image
+from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
+from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent
 
 from tests.test_queue import wait_until
 from vidora.conversions import CONVERSION_MODES, ConversionRequest, formats_for
@@ -96,4 +98,73 @@ def test_real_background_image_conversion_reaches_library(app, tmp_path, photo):
     assert photo.exists()
     assert not list((tmp_path / "output").glob(".vidora-convert-*"))
     assert Path(job.files[0]).is_file()
+    window.close()
+
+
+def drag_files(app, target, urls):
+    mime = QMimeData()
+    mime.setUrls(urls)
+    actions = Qt.CopyAction | Qt.MoveAction
+    enter = QDragEnterEvent(QPointF(20, 20), actions, mime, Qt.LeftButton, Qt.NoModifier)
+    app.sendEvent(target, enter)
+    move = QDragMoveEvent(QPointF(20, 20), actions, mime, Qt.LeftButton, Qt.NoModifier)
+    app.sendEvent(target, move)
+    drop = QDropEvent(QPointF(20, 20), actions, mime, Qt.LeftButton, Qt.NoModifier)
+    app.sendEvent(target, drop)
+    return enter, move, drop
+
+
+@pytest.mark.parametrize("drop_target", ["viewport", "page", "format", "window"])
+def test_dragging_multiple_files_adds_them_without_duplicates_or_moving_originals(
+    app, tmp_path, photo, drop_target
+):
+    second = tmp_path / "another video.mp4"
+    second.write_bytes(b"local video fixture")
+    window = Window(Store(tmp_path))
+    window.show()
+    window.navigate(3)
+    app.processEvents()
+    page = window.converter
+    targets = {"viewport": page.files.viewport(), "page": page, "format": page.formats, "window": window}
+    urls = [QUrl.fromLocalFile(str(path)) for path in (photo, second, tmp_path, photo)]
+    urls.append(QUrl("https://example.com/remote.mp4"))
+    enter, move, drop = drag_files(app, targets[drop_target], urls)
+    assert enter.isAccepted() and move.isAccepted() and drop.isAccepted()
+    assert drop.dropAction() == Qt.CopyAction
+    assert page.files.count() == 2
+    assert page.files.item(0).data(Qt.UserRole) == str(photo.resolve())
+    assert page.files.item(1).data(Qt.UserRole) == str(second.resolve())
+    assert page.count.text() == window.t("conversion_file_count", count=2)
+    assert page.files.property("dropActive") is False
+    drag_files(app, targets[drop_target], urls)
+    assert page.files.count() == 2
+    assert photo.is_file() and second.read_bytes() == b"local video fixture"
+    window.close()
+
+
+def test_non_file_drops_are_ignored_and_hover_highlight_clears(app, tmp_path, photo):
+    window = Window(Store(tmp_path))
+    window.show()
+    window.navigate(3)
+    app.processEvents()
+    page = window.converter
+    target = page.files.viewport()
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(photo))])
+    enter = QDragEnterEvent(QPointF(20, 20), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+    app.sendEvent(target, enter)
+    assert enter.isAccepted() and page.files.property("dropActive") is True
+    app.sendEvent(target, QDragLeaveEvent())
+    assert page.files.property("dropActive") is False
+    for urls in (
+        [QUrl.fromLocalFile(str(tmp_path))],
+        [QUrl("https://example.com/photo.png")],
+        [QUrl.fromLocalFile(str(tmp_path / "missing.png"))],
+    ):
+        enter, _, drop = drag_files(app, target, urls)
+        assert not enter.isAccepted() and not drop.isAccepted()
+    assert page.files.count() == 0
+    window.navigate(0)
+    enter, _, _ = drag_files(app, window, [QUrl.fromLocalFile(str(photo))])
+    assert not enter.isAccepted() and page.files.count() == 0
     window.close()

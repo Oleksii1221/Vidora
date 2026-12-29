@@ -118,6 +118,7 @@ def apply_theme(app, theme):
         QListWidget::item:selected { background: %(soft)s; color: %(text)s; }
         QListWidget::item:disabled { color: %(muted)s; }
         QListWidget::indicator { width: 18px; height: 18px; }
+        QListWidget[dropActive="true"] { background: %(soft)s; border: 2px dashed %(accent)s; }
     """
         % c
     )

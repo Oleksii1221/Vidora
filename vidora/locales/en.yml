@@ -117,6 +117,8 @@ add_files: Add files
 remove_selected: Remove selected
 clear_list: Clear list
 conversion_sources: Files to convert
+conversion_drop_hint: Drop one or more files here, or click Add files.
+conversion_drop_release: Release to add the files to the converter.
 conversion_file_count: '{count} files'
 conversion_originals_hint: Originals stay where they are. Each file is converted as a separate job.
 conversion_cover: VIDEO IMAGE

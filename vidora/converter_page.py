@@ -2,7 +2,8 @@ import os
 import tempfile
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, Qt, Signal
+from PySide6.QtGui import QPainter, QPalette
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -41,6 +42,26 @@ def card():
     return widget, layout
 
 
+class ConverterFilesList(QListWidget):
+    def __init__(self, translator):
+        super().__init__()
+        self.t = translator
+        self.setProperty("dropActive", False)
+        self.setAccessibleDescription(self.t("conversion_drop_hint"))
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if not self.count():
+            active = bool(self.property("dropActive"))
+            painter = QPainter(self.viewport())
+            painter.setPen(self.palette().color(QPalette.Highlight if active else QPalette.PlaceholderText))
+            painter.drawText(
+                self.viewport().rect().adjusted(18, 10, -18, -10),
+                Qt.AlignCenter | Qt.TextWordWrap,
+                self.t("conversion_drop_release" if active else "conversion_drop_hint"),
+            )
+
+
 class ConverterPage(QWidget):
     submitted = Signal(list)
 
@@ -69,7 +90,7 @@ class ConverterPage(QWidget):
         self.count = caption("", "muted")
         actions.addWidget(self.count)
         source.addLayout(actions)
-        self.files = QListWidget()
+        self.files = ConverterFilesList(self.t)
         self.files.setAccessibleName(self.t("conversion_sources"))
         self.files.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.files.setMinimumHeight(100)
@@ -127,6 +148,45 @@ class ConverterPage(QWidget):
         layout.addWidget(settings_card)
         self.change_mode()
         self.update_count()
+        # Item-view viewports and text fields otherwise handle or reject drops before the page sees them.
+        for target in [self, *self.findChildren(QWidget), self.window()]:
+            target.setAcceptDrops(True)
+            target.installEventFilter(self)
+
+    def set_drop_active(self, active):
+        if bool(self.files.property("dropActive")) != active:
+            self.files.setProperty("dropActive", active)
+            self.files.style().unpolish(self.files)
+            self.files.style().polish(self.files)
+            self.files.update()
+            self.files.viewport().update()
+
+    def eventFilter(self, watched, event):
+        kind = event.type()
+        if kind == QEvent.DragLeave:
+            self.set_drop_active(False)
+            event.accept()
+            return True
+        if kind not in (QEvent.DragEnter, QEvent.DragMove, QEvent.Drop) or not self.isVisible():
+            return super().eventFilter(watched, event)
+        paths = [
+            url.toLocalFile()
+            for url in event.mimeData().urls()
+            if url.isLocalFile() and Path(url.toLocalFile()).is_file()
+        ]
+        if not paths:
+            self.set_drop_active(False)
+            event.ignore()
+            return True
+        if kind == QEvent.Drop:
+            self.add_files(paths)
+            self.set_drop_active(False)
+        else:
+            self.set_drop_active(True)
+        # Register the sources for conversion; never suggest moving the original files.
+        event.setDropAction(Qt.CopyAction)
+        event.accept()
+        return True
 
     def button(self, key, callback):
         button = QPushButton(self.t(key))
