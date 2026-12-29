@@ -29,6 +29,9 @@ class Store:
             "folder": raw.get("folder")
             if isinstance(raw.get("folder"), str) and raw["folder"]
             else str(default_download_dir()),
+            "playlist_subfolder": raw.get("playlist_subfolder")
+            if isinstance(raw.get("playlist_subfolder"), bool)
+            else True,
         }
         history = read_json(self.root / "history.json", [])
         self.history = (

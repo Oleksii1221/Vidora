@@ -112,6 +112,12 @@ def apply_theme(app, theme):
         QToolTip { background: %(surface)s; color: %(text)s; border: 1px solid %(line)s; padding: 7px; }
         QMessageBox, QFileDialog, QDialog { background: %(surface)s; }
         QTextEdit, QPlainTextEdit { background: %(input)s; color: %(text)s; border: 1px solid %(line)s; }
+        QListWidget { background: %(input)s; color: %(text)s; border: 1px solid %(line)s;
+                      border-radius: 10px; outline: none; }
+        QListWidget::item { padding: 9px 10px; border-bottom: 1px solid %(line)s; }
+        QListWidget::item:selected { background: %(soft)s; color: %(text)s; }
+        QListWidget::item:disabled { color: %(muted)s; }
+        QListWidget::indicator { width: 18px; height: 18px; }
     """
         % c
     )

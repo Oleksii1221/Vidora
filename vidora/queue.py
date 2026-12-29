@@ -12,7 +12,7 @@ from PySide6.QtCore import QObject, QThread, QTimer, Signal
 
 from .downloads import DownloadRequest
 
-TERMINAL = {"completed", "failed", "cancelled"}
+TERMINAL = {"completed", "failed", "cancelled", "skipped"}
 
 
 def terminate_tree(process):
@@ -130,12 +130,16 @@ class DownloadQueue(QObject):
         self.closing = False
 
     def add(self, request):
-        request.validate()
-        job = Job(request=request)
-        self.jobs.append(job)
+        return self.add_many([request])[0]
+
+    def add_many(self, requests):
+        for request in requests:
+            request.validate()
+        jobs = [Job(request=request, title=request.title) for request in requests]
+        self.jobs.extend(jobs)
         self.list_changed.emit()
         QTimer.singleShot(0, self.start_next)
-        return job
+        return jobs
 
     def start_next(self):
         if self.thread or self.closing:
@@ -153,7 +157,7 @@ class DownloadQueue(QObject):
 
     def handle_event(self, data):
         job = self.active
-        if not job or job.status == "cancelled":
+        if not job or job.status in ("cancelled", "skipped"):
             return
         event = data.get("event")
         if event == "progress":
@@ -177,14 +181,15 @@ class DownloadQueue(QObject):
             if event == "error":
                 job.status = "failed"
         elif event == "complete":
-            job.status = "completed"
+            if job.status != "failed":
+                job.status = "completed"
         self.changed.emit(job.id)
 
     def finish(self):
         job = self.active
-        if job.status not in TERMINAL:
+        if job.status not in TERMINAL or (job.status == "completed" and self.thread.exitcode != 0):
             job.status = "failed"
-            job.error_key = "process_failed"
+            job.error_key = job.error_key or "process_failed"
         self.thread.deleteLater()
         self.thread = None
         self.active = None
@@ -198,6 +203,11 @@ class DownloadQueue(QObject):
         if job is self.active and self.thread:
             self.thread.cancel()
         self.changed.emit(job.id)
+
+    def skip(self, job):
+        if job.status == "queued":
+            job.status = "skipped"
+            self.changed.emit(job.id)
 
     def clear_finished(self):
         self.jobs = [j for j in self.jobs if j.status not in TERMINAL or j is self.active]

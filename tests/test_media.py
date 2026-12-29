@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import threading
+from dataclasses import replace
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -13,6 +14,7 @@ from yt_dlp.extractor.common import InfoExtractor
 
 from vidora.downloads import DownloadRequest, build_options
 from vidora.paths import tool
+from vidora.worker import download_media
 
 pytestmark = pytest.mark.skipif(
     not tool("ffmpeg") or not tool("ffprobe"), reason="FFmpeg tools not installed"
@@ -171,3 +173,114 @@ def test_real_playlist_output_structure(media_server, tmp_path, kind, fmt, quali
     assert files[0].parent.name == "Local playlist"
     assert files[0].name.startswith("001 - ")
     assert files[1].name.startswith("002 - ")
+
+
+def local_downloader(media_server):
+    class FixtureDownloader(YoutubeDL):
+        def __init__(self, options):
+            super().__init__(options)
+            self.add_info_extractor(LocalMediaIE())
+
+        def extract_info(self, url, download=True, **kwargs):
+            # Production requests stay YouTube-only; all test bytes come from the local fixture server.
+            name = "missing" if "missing" in url else "second" if "second" in url else "first"
+            return super().extract_info(f"{media_server}/{name}.mp4", download=download, ie_key="LocalMedia")
+
+    return FixtureDownloader
+
+
+@pytest.mark.parametrize("fmt", ["MP3", "M4A", "FLAC"])
+@pytest.mark.parametrize("subfolder", [False, True])
+def test_production_worker_preserves_each_format_after_a_failed_track(media_server, tmp_path, fmt, subfolder):
+    from yt_dlp.utils import DownloadError
+
+    requests = [
+        DownloadRequest(
+            f"https://youtube.com/watch?v={name}",
+            str(tmp_path),
+            "audio",
+            fmt,
+            192,
+            playlist_subfolder=subfolder,
+            playlist_title="Fixture playlist",
+            playlist_index=index,
+            playlist_count=3,
+        )
+        for index, name in enumerate(("first", "missing", "second"), 1)
+    ]
+    results = []
+    events = []
+    for request in requests:
+        try:
+            results.append(
+                download_media(
+                    request,
+                    tool("ffmpeg"),
+                    None,
+                    local_downloader(media_server),
+                    lambda event, **data: events.append({"event": event, **data}),
+                )
+            )
+        except DownloadError:
+            results.append(1)
+    assert results == [0, 1, 0]
+    saved = [event for event in events if event["event"] == "saved"]
+    assert len(saved) == 2
+    assert [event["title"] for event in saved] == ["first", "second"]
+    from pathlib import Path
+
+    for event in saved:
+        path = Path(event["path"])
+        assert path.suffix == "." + fmt.lower()
+        assert path.parent == (tmp_path / "Fixture playlist" if subfolder else tmp_path)
+        probe = subprocess.run(
+            [tool("ffprobe"), "-v", "error", "-show_streams", "-of", "json", str(path)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        streams = json.loads(probe.stdout)["streams"]
+        assert {stream["codec_type"] for stream in streams} == {"audio"}
+        assert streams[0]["codec_name"] == {"MP3": "mp3", "M4A": "aac", "FLAC": "flac"}[fmt]
+    assert not list(tmp_path.rglob("*.part"))
+
+
+def test_failed_conversion_never_marks_source_as_ready_and_next_track_still_converts(
+    media_server, tmp_path, monkeypatch
+):
+    from yt_dlp.utils import DownloadError
+
+    from vidora.downloads import build_options as real_options
+
+    request = DownloadRequest("https://youtube.com/watch?v=first", str(tmp_path), "audio", "MP3", 192)
+    events = []
+
+    def without_conversion(*args):
+        options = real_options(*args)
+        options["postprocessors"] = []  # Reproduce a pipeline that left the source container behind.
+        return options
+
+    with monkeypatch.context() as patch:
+        patch.setattr("vidora.worker.build_options", without_conversion)
+        with pytest.raises(DownloadError, match="requested output format"):
+            download_media(
+                request,
+                tool("ffmpeg"),
+                None,
+                local_downloader(media_server),
+                lambda event, **data: events.append({"event": event, **data}),
+            )
+    assert not any(event["event"] in ("saved", "complete") for event in events)
+    next_request = replace(request, url="https://youtube.com/watch?v=second")
+    assert (
+        download_media(
+            next_request,
+            tool("ffmpeg"),
+            None,
+            local_downloader(media_server),
+            lambda event, **data: events.append({"event": event, **data}),
+        )
+        == 0
+    )
+    saved = [event for event in events if event["event"] == "saved"]
+    assert len(saved) == 1 and saved[0]["path"].endswith(".mp3")

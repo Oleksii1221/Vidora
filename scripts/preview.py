@@ -8,6 +8,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "windows" if os.name == "nt" else "offs
 
 from PySide6.QtWidgets import QApplication
 
+from vidora.playlist_dialog import PlaylistDialog
 from vidora.storage import Store
 from vidora.window import Window
 
@@ -28,4 +29,32 @@ with tempfile.TemporaryDirectory() as temp:
                 window.navigate(page)
                 app.processEvents()
                 window.grab().save(str(output / f"{language}-{theme}-{page}.png"))
+            dialog = PlaylistDialog(
+                "https://youtube.com/playlist?list=PLfixture",
+                "D:/Media/Vidora",
+                True,
+                window.t,
+                window,
+                autoload=False,
+            )
+            dialog.handle_event({"event": "preview_info", "title": "Vidora · Audio tests"})
+            for index, title in enumerate(
+                ("First audio test", "Second audio test", "Third audio test", "Unavailable"), 1
+            ):
+                dialog.handle_event(
+                    {
+                        "event": "preview_entry",
+                        "index": index,
+                        "title": title,
+                        "url": "https://youtu.be/fixture_001",
+                        "available": index != 4,
+                    }
+                )
+            dialog.handle_event({"event": "preview_complete", "count": 4})
+            dialog.set_preview_result(True)
+            dialog.show()
+            app.processEvents()
+            dialog.grab().save(str(output / f"{language}-{theme}-playlist.png"))
+            dialog.reject()
+            dialog.deleteLater()
     window.close()

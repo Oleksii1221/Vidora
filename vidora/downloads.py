@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -49,6 +49,11 @@ class DownloadRequest:
     format: str = "MP4"
     quality: int = 1080
     playlist: bool = False
+    playlist_subfolder: bool = True
+    playlist_title: str = ""
+    playlist_index: int | None = None
+    playlist_count: int | None = None
+    title: str = ""
 
     def validate(self):
         validate_url(self.url, self.playlist)
@@ -58,6 +63,70 @@ class DownloadRequest:
             raise ValueError("invalid_options")
         if not self.folder.strip():
             raise ValueError("folder_required")
+        if self.playlist_index is not None and (
+            not isinstance(self.playlist_index, int)
+            or self.playlist_index < 1
+            or not self.playlist_title
+            or self.playlist_count is None
+            or self.playlist_count < self.playlist_index
+        ):
+            raise ValueError("invalid_options")
+
+
+@dataclass(frozen=True)
+class PlaylistPreviewRequest:
+    url: str
+    action: str = "preview"
+
+
+def playlist_folder(title: str) -> str:
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", title).strip(" .")[:80].rstrip(" .") or "Playlist"
+    if re.match(r"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", name, re.IGNORECASE):
+        name = "_" + name
+    return name
+
+
+def selected_requests(
+    request: DownloadRequest, title: str, entries: list[dict], count: int
+) -> list[DownloadRequest]:
+    return [
+        replace(
+            request,
+            url=entry["url"],
+            playlist=False,
+            playlist_title=title,
+            playlist_index=entry["index"],
+            playlist_count=count,
+            title=entry["title"],
+        )
+        for entry in entries
+        if entry.get("available", True)
+    ]
+
+
+def playlist_entry(entry: dict | None, position: int) -> dict:
+    entry = entry or {}
+    index = entry.get("playlist_index")
+    index = index if isinstance(index, int) and index > 0 else position
+    title = str(entry.get("title") or entry.get("id") or "")[:2000]
+    identifier = str(entry.get("id") or "")
+    url = (
+        f"https://www.youtube.com/watch?v={identifier}"
+        if re.fullmatch(r"[A-Za-z0-9_-]{11}", identifier)
+        else str(entry.get("url") or "")
+    )
+    try:
+        validate_url(url)
+        available = entry.get("availability") not in (
+            "private",
+            "premium_only",
+            "subscriber_only",
+            "needs_auth",
+        )
+        available = available and title not in ("[Private video]", "[Deleted video]")
+    except ValueError:
+        available = False
+    return {"index": index, "title": title, "url": url, "available": available}
 
 
 def build_options(request: DownloadRequest, ffmpeg: str, runtime: tuple[str, str] | None = None) -> dict:
@@ -65,7 +134,13 @@ def build_options(request: DownloadRequest, ffmpeg: str, runtime: tuple[str, str
     root = Path(request.folder).expanduser().resolve()
     template = "%(title).140B [%(id)s].%(ext)s"
     if request.playlist:
-        template = "%(playlist_title,playlist_id)s/%(playlist_index)03d - " + template
+        template = "%(playlist_index)03d - " + template
+        if request.playlist_subfolder:
+            template = "%(playlist_title,playlist_id).100B/" + template
+    elif request.playlist_index is not None:
+        template = f"{request.playlist_index:03d} - " + template
+        if request.playlist_subfolder:
+            template = playlist_folder(request.playlist_title).replace("%", "%%") + "/" + template
     options = {
         "paths": {"home": str(root)},
         "outtmpl": {"default": template},
@@ -79,7 +154,7 @@ def build_options(request: DownloadRequest, ffmpeg: str, runtime: tuple[str, str
         "fragment_retries": 3,
         "socket_timeout": 20,
         "overwrites": False,
-        "ignoreerrors": True if request.playlist else False,
+        "ignoreerrors": "only_download" if request.playlist else False,
         "continuedl": True,
     }
     if runtime:

@@ -1,5 +1,6 @@
 import sys
 import time
+from dataclasses import replace
 
 from vidora.downloads import DownloadRequest
 from vidora.queue import DownloadQueue, DownloadThread, Job
@@ -87,3 +88,45 @@ def test_queued_cancel_does_not_start_worker(app, tmp_path):
     app.processEvents()
     assert job.status == "cancelled"
     assert queue.thread is None
+
+
+def test_playlist_track_failure_does_not_block_next_track_and_skip_is_individual(app, tmp_path, monkeypatch):
+    script = (
+        "import json,sys,pathlib; r=json.loads(sys.stdin.readline()); "
+        'print(json.dumps({"event":"progress","title":r["title"],"downloaded":25,"total":100}),flush=True); '
+        'failed=r["title"]=="Broken"; '
+        'print(json.dumps({"event":"error","message":"Fixture error","translated":False} '
+        'if failed else {"event":"complete","count":1}),flush=True); sys.exit(1 if failed else 0)'
+    )
+    monkeypatch.setattr(
+        "vidora.queue.DownloadThread", lambda request: DownloadThread(request, [sys.executable, "-c", script])
+    )
+    queue = DownloadQueue()
+    base = DownloadRequest("https://youtu.be/fixture_001", str(tmp_path), "audio", "MP3", 192)
+    jobs = queue.add_many([replace(base, title=title) for title in ("Broken", "Good", "Skip")])
+    queue.skip(jobs[2])
+    changes = []
+    queue.changed.connect(
+        lambda job_id: changes.append((job_id, next(job.status for job in jobs if job.id == job_id)))
+    )
+    wait_until(
+        app,
+        lambda: (
+            queue.thread is None and all(job.status in ("failed", "completed", "skipped") for job in jobs)
+        ),
+    )
+    assert [job.status for job in jobs] == ["failed", "completed", "skipped"]
+    assert (jobs[0].id, "downloading") in changes and (jobs[1].id, "downloading") in changes
+    assert jobs[1].progress["downloaded"] == 25
+    assert all(job.request.format == "MP3" for job in jobs)
+
+
+def test_worker_exit_code_overrides_premature_success(app, tmp_path, monkeypatch):
+    script = 'import sys,json; sys.stdin.readline(); print(json.dumps({"event":"complete"}),flush=True); sys.exit(7)'
+    monkeypatch.setattr(
+        "vidora.queue.DownloadThread", lambda request: DownloadThread(request, [sys.executable, "-c", script])
+    )
+    queue = DownloadQueue()
+    job = queue.add(DownloadRequest("https://youtu.be/fixture_001", str(tmp_path)))
+    wait_until(app, lambda: queue.thread is None and job.status == "failed")
+    assert job.error_key == "process_failed"

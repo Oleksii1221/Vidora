@@ -12,7 +12,7 @@ hero_text: Зберігай відео, музику та цілі плейли�
 new_download: Нове завантаження
 video: Відео
 audio: Аудіо
-playlist: Увесь плейлист
+playlist: Плейлист
 url_placeholder: Встав посилання на YouTube-відео або плейлист…
 url_label: Посилання YouTube
 paste: Вставити
@@ -69,7 +69,7 @@ footer: Vidora — your media, your way.
 error_title: Не вдалося завантажити
 invalid_url: Встав коректне посилання YouTube.
 playlist_required: Для цілого плейлиста потрібне посилання з параметром list.
-video_required: Встав посилання на конкретне відео або увімкни «Увесь плейлист».
+video_required: Встав посилання на конкретне відео або увімкни «Плейлист».
 invalid_options: Перевір формат і якість завантаження.
 folder_required: Вибери папку для збереження.
 folder_error: Не вдалося створити папку або записати в неї файл.
@@ -88,3 +88,19 @@ ok: Гаразд
 added: Додано до черги
 best_available: До {height}p
 lossless: Без втрат
+select_tracks: Вибрати треки
+playlist_loading: Отримуємо список треків…
+playlist_loading_count: 'Отримуємо список… Знайдено: {count}'
+playlist_loaded: 'Треків у списку: {count}. Зніми прапорці з тих, які не потрібно завантажувати.'
+playlist_empty: Плейлист порожній або його елементи недоступні.
+playlist_preview_failed: Не вдалося отримати список плейлиста. Перевір посилання та підключення.
+search_tracks: Знайти трек за назвою або номером…
+select_visible: Вибрати видимі
+clear_visible: Зняти видимі
+tracks_selected: 'Вибрано: {count}'
+unavailable_track: Недоступний трек
+playlist_subfolder: Створити окрему підпапку плейлиста
+playlist_queue_hint: Кожен вибраний трек матиме власний прогрес. Окремі треки можна пропустити, скасувати або повторити в черзі.
+download_selected: Завантажити вибрані
+skip: Пропустити
+skipped: Пропущено

@@ -12,7 +12,7 @@ hero_text: Save videos, music, and entire playlists. Watch and listen offline, w
 new_download: New download
 video: Video
 audio: Audio
-playlist: Entire playlist
+playlist: Playlist
 url_placeholder: Paste a YouTube video or playlist link…
 url_label: YouTube link
 paste: Paste
@@ -69,7 +69,7 @@ footer: Vidora — your media, your way.
 error_title: Download unsuccessful
 invalid_url: Paste a valid YouTube link.
 playlist_required: An entire playlist requires a link with a list parameter.
-video_required: Paste a link to a specific video or enable Entire playlist.
+video_required: Paste a link to a specific video or enable Playlist.
 invalid_options: Check the download format and quality.
 folder_required: Choose a folder for your downloads.
 folder_error: Cannot create or write to the selected folder.
@@ -88,3 +88,19 @@ ok: OK
 added: Added to queue
 best_available: Up to {height}p
 lossless: Lossless
+select_tracks: Select tracks
+playlist_loading: Getting the track list…
+playlist_loading_count: 'Loading the list… Found: {count}'
+playlist_loaded: '{count} items in the list. Uncheck the tracks you do not want to download.'
+playlist_empty: The playlist is empty or its items are unavailable.
+playlist_preview_failed: Cannot load the playlist. Check the link and connection.
+search_tracks: Search tracks by title or number…
+select_visible: Select visible
+clear_visible: Clear visible
+tracks_selected: '{count} selected'
+unavailable_track: Unavailable track
+playlist_subfolder: Create a separate playlist subfolder
+playlist_queue_hint: Each selected track has its own progress. Skip, cancel or retry individual tracks in the queue.
+download_selected: Download selected
+skip: Skip
+skipped: Skipped

@@ -1,5 +1,6 @@
 import os
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QUrl
@@ -26,10 +27,18 @@ from PySide6.QtWidgets import (
 )
 
 from . import VERSION
-from .downloads import AUDIO_FORMATS, AUDIO_QUALITIES, VIDEO_FORMATS, VIDEO_QUALITIES, DownloadRequest
+from .downloads import (
+    AUDIO_FORMATS,
+    AUDIO_QUALITIES,
+    VIDEO_FORMATS,
+    VIDEO_QUALITIES,
+    DownloadRequest,
+    selected_requests,
+)
 from .i18n import Translator, apply_qt_translation
 from .icons import icon
 from .paths import tool
+from .playlist_dialog import PlaylistDialog
 from .queue import TERMINAL, DownloadQueue
 from .storage import Store
 from .themes import PALETTES, apply_theme
@@ -114,11 +123,15 @@ class JobRow(QFrame):
             if j.request.format in ("FLAC", "WAV")
             else f"{j.request.quality} kbps",
         ]
-        if p.get("index"):
+        if j.request.playlist_title:
+            parts.append(j.request.playlist_title)
+        index = p.get("index") or j.request.playlist_index
+        count = p.get("count") or j.request.playlist_count
+        if index:
             parts.append(
-                t("playlist_progress", index=p["index"], count=p["count"])
-                if p.get("count")
-                else t("playlist_index", index=p["index"])
+                t("playlist_progress", index=index, count=count)
+                if count
+                else t("playlist_index", index=index)
             )
         if j.status == "downloading":
             parts.append(human_bytes(p.get("downloaded")))
@@ -129,7 +142,10 @@ class JobRow(QFrame):
         if j.files:
             parts.append(t("files_saved", count=len(j.files)))
         self.meta.setText(" · ".join(parts))
-        self.status.setText(t(j.status))
+        percent = min(100, int(100 * p.get("downloaded", 0) / (p.get("total") or 1)))
+        self.status.setText(
+            t(j.status) + (f" · {percent}%" if j.status == "downloading" and p.get("total") else "")
+        )
         self.status.setStyleSheet(
             f"color: {self.window.colors['success' if j.status == 'completed' else 'accent']}; font-weight: 600;"
         )
@@ -140,10 +156,18 @@ class JobRow(QFrame):
             self.bar.setRange(0, 0)
         else:
             self.bar.setRange(0, 100)
-            self.bar.setValue(min(100, int(100 * p.get("downloaded", 0) / (p.get("total") or 1))))
-        self.bar.setVisible(j.status not in ("failed", "cancelled", "queued"))
+            self.bar.setValue(percent)
+        self.bar.setVisible(j.status not in ("failed", "cancelled", "skipped", "queued"))
         self.action.setText(
-            t("open_folder" if j.status == "completed" else "retry" if j.status in TERMINAL else "cancel")
+            t(
+                "open_folder"
+                if j.status == "completed"
+                else "retry"
+                if j.status in TERMINAL
+                else "skip"
+                if j.status == "queued"
+                else "cancel"
+            )
         )
         self.error.setText(t(j.error_key or "download_failed") if j.status == "failed" else "")
         self.error.setVisible(j.status == "failed")
@@ -151,9 +175,13 @@ class JobRow(QFrame):
 
     def activate(self):
         if self.job.status == "completed":
-            self.window.open_folder(self.job.request.folder)
+            self.window.open_folder(
+                str(Path(self.job.files[0]).parent) if self.job.files else self.job.request.folder
+            )
         elif self.job.status in TERMINAL:
             self.window.queue.add(self.job.request)
+        elif self.job.status == "queued":
+            self.window.queue.skip(self.job)
         else:
             self.window.queue.cancel(self.job)
 
@@ -329,7 +357,11 @@ class Window(QMainWindow):
         options.addWidget(label(t("quality"), "section"), 0, 1)
         options.addWidget(self.formats, 1, 0)
         options.addWidget(self.quality, 1, 1)
-        options.addWidget(self.button(t("download"), self.submit, "primary", "download"), 1, 2)
+        self.download_button = self.button(t("download"), self.submit, "primary", "download")
+        options.addWidget(self.download_button, 1, 2)
+        self.playlist.toggled.connect(
+            lambda checked: self.download_button.setText(t("select_tracks" if checked else "download"))
+        )
         options.setColumnStretch(0, 1)
         options.setColumnStretch(1, 1)
         form.addLayout(options)
@@ -509,6 +541,7 @@ class Window(QMainWindow):
             self.formats.currentText(),
             self.quality.currentData(),
             self.playlist.isChecked(),
+            playlist_subfolder=self.store.settings["playlist_subfolder"],
         )
         try:
             request.validate()
@@ -522,11 +555,27 @@ class Window(QMainWindow):
                 raise ValueError("missing_ffmpeg")
             if not (tool("deno") or tool("node")):
                 raise ValueError("missing_runtime")
-            self.queue.add(request)
+            if request.playlist:
+                dialog = PlaylistDialog(request.url, request.folder, request.playlist_subfolder, self.t, self)
+                try:
+                    if dialog.exec() != PlaylistDialog.Accepted:
+                        return
+                    request = replace(request, playlist_subfolder=dialog.subfolder.isChecked())
+                    requests = selected_requests(
+                        request, dialog.playlist_title, dialog.selected_entries, dialog.total_count
+                    )
+                finally:
+                    dialog.deleteLater()
+                self.store.settings["playlist_subfolder"] = request.playlist_subfolder
+                self.save_settings()
+                self.queue.add_many(requests)
+                self.navigate(1)
+            else:
+                self.queue.add(request)
             self.notice.hide()
             self.url.clear()
         except ValueError as error:
-            self.notice.setText(self.t(str(error)))
+            self.notice.setText(self.t(str(error) if str(error) in self.t.strings else "invalid_options"))
             self.notice.show()
         except OSError:
             self.notice.setText(self.t("folder_error"))
@@ -542,21 +591,39 @@ class Window(QMainWindow):
     def refresh_queue(self):
         self.queue_rows = {}
         self.home_count.setText(self.t("queue_count", count=len(self.queue.jobs)))
-        for target, jobs in ((self.home_jobs, self.queue.jobs[-3:]), (self.all_jobs, self.queue.jobs)):
-            self.clear_layout(target)
-            if not jobs:
-                empty, e = panel("local", 8, 24)
-                e.addWidget(label(self.t("empty_queue"), "heading", True))
-                e.addWidget(label(self.t("empty_queue_text"), "muted", True))
-                target.addWidget(empty)
-            for job in jobs:
-                row = JobRow(self, job)
-                target.addWidget(row)
-                self.queue_rows.setdefault(job.id, []).append(row)
+        self.render_jobs(self.home_jobs, self.visible_home_jobs())
+        self.render_jobs(self.all_jobs, self.queue.jobs)
+
+    def visible_home_jobs(self):
+        return [job for job in self.queue.jobs if job.status not in TERMINAL][:3] or self.queue.jobs[-3:]
+
+    def render_jobs(self, target, jobs):
+        for index in range(target.count()):
+            widget = target.itemAt(index).widget()
+            if isinstance(widget, JobRow) and widget in self.queue_rows.get(widget.job.id, []):
+                self.queue_rows[widget.job.id].remove(widget)
+        self.clear_layout(target)
+        if not jobs:
+            empty, e = panel("local", 8, 24)
+            e.addWidget(label(self.t("empty_queue"), "heading", True))
+            e.addWidget(label(self.t("empty_queue_text"), "muted", True))
+            target.addWidget(empty)
+        for job in jobs:
+            row = JobRow(self, job)
+            target.addWidget(row)
+            self.queue_rows.setdefault(job.id, []).append(row)
 
     def update_job(self, job_id):
         for row in self.queue_rows.get(job_id, []):
             row.update_job()
+        visible = self.visible_home_jobs()
+        current = [
+            self.home_jobs.itemAt(index).widget().job.id
+            for index in range(self.home_jobs.count())
+            if isinstance(self.home_jobs.itemAt(index).widget(), JobRow)
+        ]
+        if current != [job.id for job in visible]:
+            self.render_jobs(self.home_jobs, visible)
 
     def saved_file(self, title, path, kind):
         try:

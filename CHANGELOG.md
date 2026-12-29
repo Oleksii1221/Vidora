@@ -1,5 +1,11 @@
 # Changelog
 
+## V1.0.3
+- Add playlist previews with track selection, search, and remembered subfolder preference.
+- Queue each selected track independently with its own progress, skip, cancel, and retry actions.
+- Keep subsequent tracks downloading and converting after an individual failure.
+- Verify the final output format before marking a file complete and throttle progress updates.
+
 ## V1.0.2
 - Add a bilingual per-user Windows installer with Start menu and optional desktop shortcuts.
 - Add uninstall support that preserves settings, history, and downloaded media.
