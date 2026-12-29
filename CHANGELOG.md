@@ -1,5 +1,11 @@
 # Changelog
 
+## V1.0.4
+- Add a local converter for photos, video, and audio with batch selection and quality controls.
+- Add video-to-audio extraction and audio-to-video conversion with the Vidora logo or a custom image.
+- Add conversion jobs to the shared queue and library with progress, cancellation, and cleanup.
+- Preserve originals and existing files and validate outputs before publishing them.
+
 ## V1.0.3
 - Add playlist previews with track selection, search, and remembered subfolder preference.
 - Queue each selected track independently with its own progress, skip, cancel, and retry actions.

@@ -37,7 +37,7 @@ def test_languages_themes_navigation_and_draft_survive(app, tmp_path):
             assert window.url.text() == "https://youtu.be/abc"
             assert window.playlist.isChecked()
             assert window.formats.currentText() == "FLAC"
-            for page in range(4):
+            for page in range(5):
                 window.navigate(page)
                 app.processEvents()
                 assert window.pages.currentIndex() == page

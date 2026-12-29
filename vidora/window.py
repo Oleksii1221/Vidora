@@ -27,6 +27,8 @@ from PySide6.QtWidgets import (
 )
 
 from . import VERSION
+from .conversions import ConversionError, ConversionRequest
+from .converter_page import ConverterPage
 from .downloads import (
     AUDIO_FORMATS,
     AUDIO_QUALITIES,
@@ -113,20 +115,28 @@ class JobRow(QFrame):
 
     def update_job(self):
         j, t = self.job, self.window.t
-        self.title.setText(j.title or t("playlist" if j.request.playlist else j.request.kind))
+        conversion = isinstance(j.request, ConversionRequest)
+        self.title.setText(
+            j.title
+            or (j.request.title if conversion else t("playlist" if j.request.playlist else j.request.kind))
+        )
         p = j.progress
-        parts = [
-            j.request.format,
-            f"{j.request.quality}p"
-            if j.request.kind == "video"
-            else t("lossless")
-            if j.request.format in ("FLAC", "WAV")
-            else f"{j.request.quality} kbps",
-        ]
-        if j.request.playlist_title:
+        parts = (
+            [t("conversion_job"), f"{Path(j.request.source).suffix.lstrip('.').upper()} → {j.request.format}"]
+            if conversion
+            else [
+                j.request.format,
+                f"{j.request.quality}p"
+                if j.request.kind == "video"
+                else t("lossless")
+                if j.request.format in ("FLAC", "WAV")
+                else f"{j.request.quality} kbps",
+            ]
+        )
+        if not conversion and j.request.playlist_title:
             parts.append(j.request.playlist_title)
-        index = p.get("index") or j.request.playlist_index
-        count = p.get("count") or j.request.playlist_count
+        index = None if conversion else (p.get("index") or j.request.playlist_index)
+        count = None if conversion else (p.get("count") or j.request.playlist_count)
         if index:
             parts.append(
                 t("playlist_progress", index=index, count=count)
@@ -144,7 +154,8 @@ class JobRow(QFrame):
         self.meta.setText(" · ".join(parts))
         percent = min(100, int(100 * p.get("downloaded", 0) / (p.get("total") or 1)))
         self.status.setText(
-            t(j.status) + (f" · {percent}%" if j.status == "downloading" and p.get("total") else "")
+            t(j.status)
+            + (f" · {percent}%" if j.status in ("downloading", "converting") and p.get("total") else "")
         )
         self.status.setStyleSheet(
             f"color: {self.window.colors['success' if j.status == 'completed' else 'accent']}; font-weight: 600;"
@@ -152,7 +163,9 @@ class JobRow(QFrame):
         if j.status == "completed":
             self.bar.setRange(0, 100)
             self.bar.setValue(100)
-        elif j.status in ("processing", "starting") or (j.status == "downloading" and not p.get("total")):
+        elif j.status in ("processing", "starting") or (
+            j.status in ("downloading", "converting") and not p.get("total")
+        ):
             self.bar.setRange(0, 0)
         else:
             self.bar.setRange(0, 100)
@@ -169,7 +182,11 @@ class JobRow(QFrame):
                 else "cancel"
             )
         )
-        self.error.setText(t(j.error_key or "download_failed") if j.status == "failed" else "")
+        self.error.setText(
+            t(j.error_key or ("conversion_failed" if conversion else "download_failed"))
+            if j.status == "failed"
+            else ""
+        )
         self.error.setVisible(j.status == "failed")
         self.details.setVisible(bool(j.details))
 
@@ -219,6 +236,7 @@ class Window(QMainWindow):
 
     def build(self):
         draft = None
+        conversion_draft = self.converter.state() if hasattr(self, "converter") else None
         if hasattr(self, "url"):
             draft = (
                 self.url.text(),
@@ -260,7 +278,13 @@ class Window(QMainWindow):
         self.nav_buttons = []
         self.nav_group = QButtonGroup(self)
         for i, (key, glyph) in enumerate(
-            (("home", "home"), ("downloads", "download"), ("library", "folder"), ("settings", "settings"))
+            (
+                ("home", "home"),
+                ("downloads", "download"),
+                ("library", "folder"),
+                ("converter", "convert"),
+                ("settings", "settings"),
+            )
         ):
             b = self.button(self.t(key), lambda checked=False, index=i: self.navigate(index), "nav", glyph)
             b.setCheckable(True)
@@ -277,7 +301,7 @@ class Window(QMainWindow):
         layout.addWidget(sidebar)
         self.pages = QStackedWidget()
         self.page_layouts = []
-        for _ in range(4):
+        for _ in range(5):
             scroll = QScrollArea()
             scroll.setWidgetResizable(True)
             canvas = QWidget()
@@ -292,7 +316,10 @@ class Window(QMainWindow):
         self.build_home()
         self.build_downloads()
         self.build_library()
+        self.build_converter()
         self.build_settings()
+        if conversion_draft:
+            self.converter.restore(conversion_draft)
         self.queue_rows = {}
         self.refresh_queue()
         if draft:
@@ -429,9 +456,24 @@ class Window(QMainWindow):
         body.addStretch()
         self.refresh_library()
 
+    def build_converter(self):
+        body = self.page_layouts[3]
+        self.top(body, "converter")
+        self.converter = ConverterPage(self.t, self.store, self)
+        self.converter.submitted.connect(self.enqueue_conversions)
+        body.addWidget(self.converter)
+        body.addStretch()
+
+    def enqueue_conversions(self, requests):
+        try:
+            self.queue.add_many(requests)
+            self.navigate(1)
+        except ConversionError as error:
+            self.message(self.t("converter"), self.t(error.key))
+
     def build_settings(self):
         t = self.t
-        body = self.page_layouts[3]
+        body = self.page_layouts[4]
         self.top(body, "settings")
         body.addWidget(label(t("preferences"), "pageTitle"))
         body.addWidget(label(t("preferences_text"), "muted", True))

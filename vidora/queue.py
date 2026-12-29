@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from PySide6.QtCore import QObject, QThread, QTimer, Signal
 
+from .conversions import ConversionRequest, cleanup_work_dir, create_work_dir
 from .downloads import DownloadRequest
 
 TERMINAL = {"completed", "failed", "cancelled", "skipped"}
@@ -47,6 +48,7 @@ class DownloadThread(QThread):
         self.process = None
         self.cancelled = Event()
         self.exitcode = -1
+        self.work_dir = None
 
     def run(self):
         command = self.command or (
@@ -64,6 +66,10 @@ class DownloadThread(QThread):
             {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {"start_new_session": True}
         )
         try:
+            payload = asdict(self.request)
+            if isinstance(self.request, ConversionRequest):
+                self.work_dir = create_work_dir(self.request)
+                payload["_work_dir"] = str(self.work_dir)
             self.process = subprocess.Popen(
                 command,
                 stdin=subprocess.PIPE,
@@ -78,7 +84,7 @@ class DownloadThread(QThread):
             if self.cancelled.is_set():
                 terminate_tree(self.process)
             else:
-                self.process.stdin.write(json.dumps(asdict(self.request)) + "\n")
+                self.process.stdin.write(json.dumps(payload) + "\n")
                 self.process.stdin.flush()
             self.process.stdin.close()
             for line in self.process.stdout:
@@ -98,6 +104,8 @@ class DownloadThread(QThread):
                 self.process.wait()
                 if self.process.stdout:
                     self.process.stdout.close()
+            if self.work_dir:
+                cleanup_work_dir(self.request, self.work_dir)
 
     def cancel(self):
         self.cancelled.set()
@@ -107,7 +115,7 @@ class DownloadThread(QThread):
 
 @dataclass
 class Job:
-    request: DownloadRequest
+    request: DownloadRequest | ConversionRequest
     id: str = field(default_factory=lambda: uuid4().hex)
     title: str = ""
     status: str = "queued"
@@ -148,7 +156,7 @@ class DownloadQueue(QObject):
         if not job:
             return
         self.active = job
-        job.status = "starting"
+        job.status = "converting" if isinstance(job.request, ConversionRequest) else "starting"
         self.changed.emit(job.id)
         self.thread = DownloadThread(job.request)
         self.thread.event.connect(self.handle_event)
@@ -164,7 +172,13 @@ class DownloadQueue(QObject):
             job.progress = data
             job.title = data.get("title") or job.title
             if job.status != "failed":
-                job.status = "processing" if data.get("processing") else "downloading"
+                job.status = (
+                    "converting"
+                    if isinstance(job.request, ConversionRequest)
+                    else "processing"
+                    if data.get("processing")
+                    else "downloading"
+                )
         elif event == "processing":
             if job.status != "failed":
                 job.status = "processing"

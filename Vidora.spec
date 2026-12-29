@@ -6,8 +6,9 @@ from vidora import __version__
 root = Path(SPECPATH)
 yt_data, yt_binaries, yt_hidden = collect_all('yt_dlp')
 ejs_data, ejs_binaries, ejs_hidden = collect_all('yt_dlp_ejs')
-datas = yt_data + ejs_data + copy_metadata('yt-dlp')
+datas = yt_data + ejs_data + copy_metadata('yt-dlp') + copy_metadata('Pillow')
 datas += [(str(root / 'vidora' / 'locales'), 'vidora/locales'), (str(root / 'tools'), 'tools')]
+datas += [(str(root / 'vidora' / 'assets'), 'vidora/assets')]
 datas += [(str(root / 'THIRD_PARTY.md'), '.'), (str(root / 'README.md'), '.')]
 hidden = yt_hidden + ejs_hidden + collect_submodules('yt_dlp')
 excluded = ['PySide6.QtWebEngineCore', 'PySide6.QtWebEngineWidgets', 'PySide6.QtQml',

@@ -139,6 +139,17 @@ def run():
     action = payload.pop("action", "download")
     if action == "preview":
         return preview_playlist(payload["url"])
+    if action == "convert":
+        from .conversions import ConversionError, ConversionRequest, convert_media
+
+        work_dir = payload.pop("_work_dir", None)
+        try:
+            return convert_media(ConversionRequest(**payload), emit, work_dir)
+        except ConversionError as error:
+            emit("error", message=error.key, translated=True)
+            if error.details:
+                emit("warning", message=error.details)
+            return 1
     if action != "download":
         raise ValueError("Unknown worker action")
     request = DownloadRequest(**payload)

@@ -3,6 +3,8 @@ from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
 PATHS = {
+    "convert": '<path d="M4 7h15l-4-4M20 17H5l4 4M20 7v4M4 17v-4"/>',
+    "image": '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><path d="m3 17 5-5 4 4 4-6 5 7"/>',
     "home": '<path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/>',
     "download": '<path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/>',
     "folder": '<path d="M3 6h7l2 3h9v12H3z"/>',

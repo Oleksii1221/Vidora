@@ -45,6 +45,18 @@ def main():
     output = Path(__file__).resolve().parent.parent / "assets" / "vidora.ico"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(result)
+    cover = QImage(1280, 720, QImage.Format_RGB32)
+    cover.fill(QColor("#19151d"))
+    painter = QPainter(cover)
+    painter.setRenderHint(QPainter.Antialiasing)
+    painter.setPen(Qt.NoPen)
+    painter.setBrush(QColor("#d83979"))
+    painter.drawRoundedRect(QRectF(480, 200, 320, 320), 72, 72)
+    painter.drawPixmap(525, 245, 230, 230, icon("logo", "#ffffff", 256).pixmap(256, 256))
+    painter.end()
+    cover_path = output.parent.parent / "vidora" / "assets" / "cover.png"
+    cover_path.parent.mkdir(parents=True, exist_ok=True)
+    cover.save(str(cover_path), "PNG")
     return application
 
 

@@ -1,6 +1,6 @@
 menu: MENU
 home: Home
-downloads: Downloads
+downloads: Queue
 library: Library
 settings: Settings
 tagline: MEDIA DOWNLOADER
@@ -24,10 +24,10 @@ choose_folder: Change folder
 open_folder: Open folder
 hint: Save playlists as either video or audio.
 quality_hint: Video quality is a maximum height; availability depends on the source. FLAC/WAV cannot improve source quality.
-queue: Download queue
+queue: Task queue
 queue_count: '{count} jobs'
 empty_queue: Your downloads will appear here
-empty_queue_text: Paste a link above. We will take it from there.
+empty_queue_text: Add a link on Home or local files in the Converter.
 queued: Queued
 starting: Getting media information…
 downloading: Downloading
@@ -45,9 +45,9 @@ playlist_index: 'Item {index}'
 eta: '{seconds}s left'
 speed: '{speed}/s'
 library_title: Your media library
-library_description: All your saved media, close at hand. Open it in your favorite player.
+library_description: All your saved media, close at hand. Open it in your favorite app.
 empty_library: Your library is waiting for you
-empty_library_text: Download a video or a song to get started.
+empty_library_text: Download or convert a file to get started.
 open_file: Open
 show_file: Show in folder
 search_library: Search by title…
@@ -81,7 +81,7 @@ process_failed: The download process stopped unexpectedly.
 clipboard_empty: There is no text link in your clipboard.
 storage_error: Cannot save settings or history to disk.
 close_title: Close Vidora?
-close_question: Active and queued downloads will be cancelled. Partial files will remain for a retry.
+close_question: Active and queued jobs will be cancelled. Conversion temporary files will be cleaned up; partial downloads will remain for a retry.
 'yes': 'Yes'
 'no': 'No'
 ok: OK
@@ -104,3 +104,43 @@ playlist_queue_hint: Each selected track has its own progress. Skip, cancel or r
 download_selected: Download selected
 skip: Skip
 skipped: Skipped
+converter: Converter
+converter_title: New format. Same favorites.
+converter_description: Photos, videos and audio from your device. Change formats, extract audio or turn audio into a video with a still image.
+conversion_mode: What are we converting?
+mode_image: Photo → another format
+mode_video: Video → another format
+mode_audio: Audio → another format
+mode_video_audio: Video → audio
+mode_audio_video: Audio + image → video
+add_files: Add files
+remove_selected: Remove selected
+clear_list: Clear list
+conversion_sources: Files to convert
+conversion_file_count: '{count} files'
+conversion_originals_hint: Originals stay where they are. Each file is converted as a separate job.
+conversion_cover: VIDEO IMAGE
+app_logo: Vidora logo
+choose_image: Choose image
+use_app_logo: Vidora logo
+convert_files: Convert
+conversion_job: Conversion
+converting: Converting
+quality_high: High quality
+quality_balanced: Balanced
+quality_small: Smaller file
+conversion_image_hint: 'JPEG/BMP: transparency is replaced with white. Animated and multi-page images use the first frame/page.'
+conversion_cover_hint: A 1280×720 still-image video for the duration of your audio. Use the Vidora logo or your own image.
+conversion_quality_hint: Changing the format cannot improve source quality. Existing files are never overwritten.
+image_files: 'Images (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.gif);;All files (*)'
+media_files: 'Media files (*.mp4 *.mkv *.webm *.mov *.avi *.m4v *.mp3 *.m4a *.aac *.flac *.wav *.ogg *.opus *.wma);;All files (*)'
+conversion_choose_files: Add at least one file to convert.
+conversion_invalid_options: Check the conversion mode, format and quality.
+conversion_source_missing: The selected file is missing or no longer accessible.
+conversion_cover_missing: The video image is missing. Choose another image or the Vidora logo.
+conversion_invalid_image: Cannot read or convert this image. Check its format and integrity.
+conversion_invalid_media: Cannot read this media file. Check its format and integrity.
+conversion_no_audio: This file has no audio track for the selected mode.
+conversion_no_video: This file has no video track. Use Audio + image to create one.
+conversion_failed: Cannot finish the conversion. Details are available in the queue.
+conversion_write_failed: Cannot save the result. Check the destination and free space.

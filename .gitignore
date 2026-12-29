@@ -9,6 +9,7 @@ dist/
 artifacts/
 tools/
 .build-tools/
+.vidora-convert-*/
 .env
 .env.*
 !.env.example

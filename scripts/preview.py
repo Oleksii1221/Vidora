@@ -19,16 +19,21 @@ output.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory() as temp:
     store = Store(Path(temp))
     store.settings["folder"] = "D:/Media/Vidora"
+    store.settings["converter_folder"] = "D:/Media/Converted"
     window = Window(store)
     window.show()
     for language in ("uk", "en"):
         for theme in ("light", "dark"):
             window.preference("language", language)
             window.preference("theme", theme)
-            for page in range(4):
+            for page in range(5):
                 window.navigate(page)
                 app.processEvents()
                 window.grab().save(str(output / f"{language}-{theme}-{page}.png"))
+            window.navigate(3)
+            window.converter.mode.setCurrentIndex(window.converter.mode.findData("audio_video"))
+            app.processEvents()
+            window.grab().save(str(output / f"{language}-{theme}-audio-video.png"))
             dialog = PlaylistDialog(
                 "https://youtube.com/playlist?list=PLfixture",
                 "D:/Media/Vidora",

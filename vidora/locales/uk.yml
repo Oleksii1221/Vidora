@@ -1,6 +1,6 @@
 menu: МЕНЮ
 home: Головна
-downloads: Завантаження
+downloads: Черга
 library: Бібліотека
 settings: Налаштування
 tagline: MEDIA DOWNLOADER
@@ -24,10 +24,10 @@ choose_folder: Змінити папку
 open_folder: Відкрити папку
 hint: Плейлисти можна зберігати як відео або як аудіо.
 quality_hint: Якість відео — максимальна висота; фактична залежить від джерела. FLAC/WAV не покращують якість джерела.
-queue: Черга завантажень
+queue: Черга завдань
 queue_count: 'Завдань: {count}'
 empty_queue: Тут з’являться твої завантаження
-empty_queue_text: Встав посилання вище — ми подбаємо про решту.
+empty_queue_text: Додай посилання на головній сторінці або файли в Конвертері.
 queued: У черзі
 starting: Отримуємо інформацію…
 downloading: Завантаження
@@ -45,9 +45,9 @@ playlist_index: 'Елемент {index}'
 eta: 'ще {seconds} с'
 speed: '{speed}/с'
 library_title: Твоя медіатека
-library_description: Збережені файли завжди під рукою. Відкривай їх у своєму улюбленому програвачі.
+library_description: Збережені файли завжди під рукою. Відкривай їх у потрібній програмі.
 empty_library: Твоя бібліотека поки порожня
-empty_library_text: Завантаж відео чи аудіо — і воно з’явиться тут.
+empty_library_text: Завантаж або конвертуй файл — і він з’явиться тут.
 open_file: Відкрити
 show_file: Показати в папці
 search_library: Знайти за назвою…
@@ -81,7 +81,7 @@ process_failed: Процес завантаження завершився не�
 clipboard_empty: У буфері обміну немає текстового посилання.
 storage_error: Не вдалося зберегти налаштування або історію на диск.
 close_title: Закрити Vidora?
-close_question: Активні та заплановані завантаження буде скасовано. Часткові файли залишаться для повторної спроби.
+close_question: Активні та заплановані завдання буде скасовано. Тимчасові файли конвертації буде очищено, часткові завантаження залишаться для повторної спроби.
 'yes': Так
 'no': Ні
 ok: Гаразд
@@ -104,3 +104,43 @@ playlist_queue_hint: Кожен вибраний трек матиме влас�
 download_selected: Завантажити вибрані
 skip: Пропустити
 skipped: Пропущено
+converter: Конвертер
+converter_title: Змінюй формат. Зберігай своє.
+converter_description: Фото, відео й аудіо з твого пристрою. Змінюй формати, витягуй аудіо або створи відео з аудіо й картинкою.
+conversion_mode: Що конвертуємо?
+mode_image: Фото → інший формат
+mode_video: Відео → інший формат
+mode_audio: Аудіо → інший формат
+mode_video_audio: Відео → аудіо
+mode_audio_video: Аудіо + картинка → відео
+add_files: Додати файли
+remove_selected: Прибрати вибрані
+clear_list: Очистити список
+conversion_sources: Файли для конвертації
+conversion_file_count: 'Файлів: {count}'
+conversion_originals_hint: Оригінали залишаються на місці. Кожен файл конвертується окремим завданням.
+conversion_cover: КАРТИНКА ДЛЯ ВІДЕО
+app_logo: Логотип Vidora
+choose_image: Вибрати фото
+use_app_logo: Логотип Vidora
+convert_files: Конвертувати
+conversion_job: Конвертація
+converting: Конвертування
+quality_high: Висока якість
+quality_balanced: Збалансовано
+quality_small: Менший файл
+conversion_image_hint: 'JPEG/BMP: прозорість замінюється білим фоном. Для анімації та багатосторінкових зображень використовується перший кадр/сторінка.'
+conversion_cover_hint: Відео зі статичною картинкою 1280×720 на тривалість аудіо. Можна використати логотип Vidora або власне фото.
+conversion_quality_hint: Зміна формату не підвищує якість джерела. Наявні файли не перезаписуються.
+image_files: 'Зображення (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.gif);;Усі файли (*)'
+media_files: 'Медіафайли (*.mp4 *.mkv *.webm *.mov *.avi *.m4v *.mp3 *.m4a *.aac *.flac *.wav *.ogg *.opus *.wma);;Усі файли (*)'
+conversion_choose_files: Додай хоча б один файл для конвертації.
+conversion_invalid_options: Перевір режим, формат і якість конвертації.
+conversion_source_missing: Обраний файл не знайдено або він більше недоступний.
+conversion_cover_missing: Не знайдено картинку для відео. Вибери іншу або логотип Vidora.
+conversion_invalid_image: Не вдалося прочитати або перетворити зображення. Перевір формат і цілісність файлу.
+conversion_invalid_media: Не вдалося прочитати медіафайл. Перевір його формат і цілісність.
+conversion_no_audio: У файлі немає аудіодоріжки для цього режиму.
+conversion_no_video: У файлі немає відеодоріжки. Для аудіо з картинкою вибери відповідний режим.
+conversion_failed: Не вдалося завершити конвертацію. Подробиці доступні в черзі.
+conversion_write_failed: Не вдалося зберегти результат. Перевір папку та вільне місце.

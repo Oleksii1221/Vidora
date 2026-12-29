@@ -6,6 +6,7 @@ Vidora uses these independently maintained projects:
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp): Unlicense; its dependencies have separate licenses.
 - [yt-dlp-ejs](https://github.com/yt-dlp/ejs): Unlicense.
 - [PyYAML](https://github.com/yaml/pyyaml): MIT.
+- [Pillow](https://python-pillow.org/): MIT-CMU (PIL-style) license; used for local image conversion. The distribution's license notices are included in the Windows build.
 - [FFmpeg](https://ffmpeg.org/legal.html): the Gyan essentials build contains GPL components. The tool installer downloads unmodified upstream executables and retains upstream license files. Source/build information: [Gyan builds](https://www.gyan.dev/ffmpeg/builds/), [FFmpeg source](https://ffmpeg.org/download.html#get-sources).
 - [Deno](https://github.com/denoland/deno): MIT. [License](https://github.com/denoland/deno/blob/main/LICENSE.md).
 - [PyInstaller](https://pyinstaller.org/en/stable/license.html): GPL with a bootloader exception.
